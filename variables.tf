@@ -159,7 +159,7 @@ variable "datadog_apm_instrumentation" {
   description = <<-DESCRIPTION
 Enables auto-instrumentation via a tracer sidecar.
 
-- language - Tracer language. One of 'java', 'python', 'js', 'dotnet', 'php', 'ruby'.
+- language - Tracer language. One of 'java', 'python', 'js' (alias 'nodejs'), 'dotnet' (alias 'csharp'), 'php', 'ruby'.
 - tracer_version - Tag of the dd-lib-<language>-init image to copy the tracer from. Pinned tags
   must be above java 1.65.1, js 6.10.0, python 4.13.0, dotnet 3.51.1, ruby 2.41.0, php 1.23.3
   For 'dotnet', pinned major versions below 3 are unsupported.
@@ -177,13 +177,15 @@ DESCRIPTION
         "java",
         "python",
         "js",
+        "nodejs",
         "dotnet",
+        "csharp",
         "php",
         "ruby",
       ],
       var.datadog_apm_instrumentation.language,
     )
-    error_message = "Invalid language. Valid options are: 'java', 'python', 'js', 'dotnet', 'php', and 'ruby'."
+    error_message = "Invalid language. Valid options are: 'java', 'python', 'js' (alias 'nodejs'), 'dotnet' (alias 'csharp'), 'php', and 'ruby'."
   }
 
   validation {
@@ -214,7 +216,7 @@ DESCRIPTION
     # pinned .NET tracer majors below 3 use incompatible arch-specific paths.
     # Unpinned tags such as "latest" are allowed.
     condition = var.datadog_apm_instrumentation == null ? true : (
-      var.datadog_apm_instrumentation.language != "dotnet" ? true : try(
+      !contains(["dotnet", "csharp"], var.datadog_apm_instrumentation.language) ? true : try(
         tonumber(regex("^v?(\\d+)(?:\\.|$)", var.datadog_apm_instrumentation.tracer_version)[0]) >= 3,
         true,
       )
@@ -232,8 +234,10 @@ DESCRIPTION
         for index, part in regex("^(\\d+)\\.(\\d+)\\.(\\d+)$", {
           java   = "1.65.1"
           js     = "6.10.0"
+          nodejs = "6.10.0"
           python = "4.13.0"
           dotnet = "3.51.1"
+          csharp = "3.51.1"
           ruby   = "2.41.0"
           php    = "1.23.3"
         }[var.datadog_apm_instrumentation.language]) :
