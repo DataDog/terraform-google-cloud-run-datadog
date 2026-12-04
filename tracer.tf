@@ -7,6 +7,20 @@ locals {
   apm_enabled        = var.datadog_apm_instrumentation != null
   using_disk_medium  = local.apm_enabled ? var.datadog_apm_instrumentation.volume_medium == "DISK" : false
   injection_mode_tag = "_dd.injection.mode:serverless-single-lang"
+
+  # Maps every accepted language, including aliases, to its canonical tracer language.
+  apm_language_map = {
+    java   = "java"
+    python = "python"
+    js     = "js"
+    nodejs = "js"
+    dotnet = "dotnet"
+    csharp = "dotnet"
+    php    = "php"
+    ruby   = "ruby"
+  }
+  apm_language = local.apm_enabled ? local.apm_language_map[var.datadog_apm_instrumentation.language] : null
+
   # Tracer copy volume mount path used by dd-lib-*-init and language env vars.
   tracer_volume_name       = "datadog-tracer"
   tracer_volume_mount_path = "/datadog-lib"
@@ -32,7 +46,7 @@ locals {
     dotnet = "dd-trace-dotnet"
     ruby   = "dd-trace-rb"
     php    = "dd-trace-php"
-  })[var.datadog_apm_instrumentation.language] : null
+  })[local.apm_language] : null
   tracer_copy_finished_marker = local.apm_enabled ? "${local.tracer_volume_mount_path}/.${local.tracer_repo_name}-copy-finished" : null
   # Files in a memory volume count against the tracer container that copies them. On the second generation
   # execution environment, copying also fills reclaimable page cache, so peak usage is about 2.5 times the
@@ -154,7 +168,7 @@ locals {
     ]
   }
 
-  apm_env_fragments    = local.apm_enabled ? local.apm_env_fragments_by_language[var.datadog_apm_instrumentation.language] : []
+  apm_env_fragments    = local.apm_enabled ? local.apm_env_fragments_by_language[local.apm_language] : []
   apm_loader_env_names = [for fragment in local.apm_env_fragments : fragment.name]
 
   # SSI toggles owned on the main container. Loader vars are fragment-merged, not replaced.
@@ -299,7 +313,7 @@ locals {
   }
 
   tracer_sidecar = local.apm_enabled ? {
-    image   = "gcr.io/datadoghq/dd-lib-${var.datadog_apm_instrumentation.language}-init:${var.datadog_apm_instrumentation.tracer_version}"
+    image   = "gcr.io/datadoghq/dd-lib-${local.apm_language}-init:${var.datadog_apm_instrumentation.tracer_version}"
     name    = local.tracer_sidecar_name
     command = ["sh", "-c"]
     args = [
