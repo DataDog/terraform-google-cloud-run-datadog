@@ -52,7 +52,7 @@ Your Node.js service is now fully instrumented with the Datadog sidecar agent. T
 | Name | Version |
 |------|---------|
 | <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.5.0 |
-| <a name="requirement_google"></a> [google](#requirement\_google) | >= 6.34.0 |
+| <a name="requirement_google"></a> [google](#requirement\_google) | 8.12.0 |
 
 ## Modules
 
@@ -64,7 +64,7 @@ Your Node.js service is now fully instrumented with the Datadog sidecar agent. T
 
 | Name | Type |
 |------|------|
-| [google_cloud_run_service_iam_member.invoker-node](https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/cloud_run_service_iam_member) | resource |
+| [google_cloud_run_service_iam_member.invoker-node](https://registry.terraform.io/providers/hashicorp/google/8.12.0/docs/resources/cloud_run_service_iam_member) | resource |
 
 ## Inputs
 
